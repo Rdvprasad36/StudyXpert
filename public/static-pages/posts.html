@@ -295,12 +295,12 @@
     }
 
     function checkLoginStatus() {
-      const user = localStorage.getItem('loggedInUser');
+      const user = localStorage.getItem('currentUser');
       if (user) {
         const userData = JSON.parse(user);
         document.getElementById('login-btn').style.display = 'none';
         document.getElementById('profile-container').style.display = 'inline-block';
-        document.getElementById('profile-pic').textContent = getInitials(userData.name);
+        document.getElementById('profile-pic').textContent = getInitials(userData.full_name);
       } else {
         document.getElementById('login-btn').style.display = 'inline-block';
         document.getElementById('profile-container').style.display = 'none';
@@ -318,7 +318,7 @@
 
     document.getElementById('logout-link').addEventListener('click', (e) => {
       e.preventDefault();
-      localStorage.removeItem('loggedInUser');
+      localStorage.removeItem('currentUser');
       document.getElementById('dropdown-menu').style.display = 'none';
       window.location.href = '/static-pages/login.html';
     });
@@ -334,7 +334,7 @@
     }
 
     function createPost() {
-      const user = JSON.parse(localStorage.getItem('loggedInUser'));
+      const user = JSON.parse(localStorage.getItem('currentUser'));
       if (!user) {
         alert('Please log in to post.');
         window.location.href = '/static-pages/login.html';
@@ -350,7 +350,7 @@
         id: Date.now().toString(),
         title,
         content,
-        author: user.name,
+        author: user.full_name,
         authorEmail: user.email,
         timestamp: new Date().toISOString()
       };

@@ -988,7 +988,7 @@ function HomeComponent() {
                     <div className='flex flex-col sm:flex-row lg:items-center gap-2'>
                       <div className='relative flex-1'>
                         <Input
-                          value={state.query || state.reportPrompt}
+                          value={state.reportPrompt}
                           onChange={(e) => {
                             updateState({
                               reportPrompt: e.target.value,

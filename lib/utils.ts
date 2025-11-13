@@ -22,6 +22,8 @@ export function extractAndParseJSON(response: string) {
         // Remove leading/trailing whitespace in multiline strings
         .replace(/:\s*"[\s\n]+/g, ': "')
         .replace(/[\s\n]+"/g, '"')
+        // Fix invalid JSON escapes by removing the backslash for invalid escape sequences
+        .replace(/\\([^"\\\/bfnrtu])/g, '$1')
     )
   }
 

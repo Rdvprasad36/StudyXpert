@@ -4,6 +4,7 @@ import { Toaster } from '@/components/ui/toaster'
 import { Analytics } from '@/components/analytics'
 import { DarkModeToggle } from '@/components/ui/dark-mode-toggle'
 import Navbar from '@/components/navbar-frontend'
+import { AuthProvider } from '@/lib/auth-context'
 
 import './globals.css'
 
@@ -48,12 +49,14 @@ export default function RootLayout({
     <html lang='en'>
       <Analytics />
       <body className={`${geistSans.variable} ${zenDots.variable} antialiased`}>
-        <Navbar />
-        <div className='fixed top-4 right-4 z-50'>
-          <DarkModeToggle />
-        </div>
-        {children}
-        <Toaster />
+        <AuthProvider>
+          <Navbar />
+          <div className='fixed top-4 right-4 z-50'>
+            <DarkModeToggle />
+          </div>
+          {children}
+          <Toaster />
+        </AuthProvider>
       </body>
     </html>
   )

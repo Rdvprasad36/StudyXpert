@@ -733,6 +733,9 @@
                 <a href="http://localhost:3000" class="nav-link" style="display: inline-block; text-decoration: none; color: white; padding: 6px 12px; margin: 0 2px; border-radius: 6px; transition: all 0.3s ease; font-size: 14px;">
                     Research
                 </a>
+                <a href="/static-pages/adminstorage.html" id="smart-storage-link" class="nav-link" style="display: none; text-decoration: none; color: white; padding: 6px 12px; margin: 0 2px; border-radius: 6px; transition: all 0.3s ease; font-size: 14px;">
+                    Smart storage
+                </a>
                 <div id="auth-section">
                     <div class="profile-container" id="profile-container" style="display:none;">
                         <div class="profile-pic" id="profile-pic" style="width: 40px; height: 40px; border-radius: 50%; background-color: #7c3aed; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 18px; cursor: pointer; border: 2px solid #fff;"></div>
@@ -907,55 +910,22 @@
 
   <!-- Scripts -->
   <script>
-    const { createClient } = window.supabase;
-    const supabaseUrl = 'https://jgqltmpfueoxjeoauxcs.supabase.co';
-    const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpncWx0bXBmdWVveGplb2F1eGNzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTE5ODI5NzIsImV4cCI6MjA2NzU1ODk3Mn0.Fu7C86_QuZbhyZ1b7tMXZ5MaVbIMmM4oHflFgpJuP90';
-    const supabase = createClient(supabaseUrl, supabaseKey);
-
-    document.addEventListener('DOMContentLoaded', async () => {
-      const { data: { user } } = await supabase.auth.getUser();
+    document.addEventListener('DOMContentLoaded', () => {
+      const user = localStorage.getItem('currentUser');
       const isLoggedIn = !!user;
 
       document.getElementById('notes-login-msg').style.display = 'none'; // Always allow notes
 
       // Show profile section only if logged in
       if (isLoggedIn) {
-        // Determine table based on user role
-        let profileData = null;
-        let tableName = '';
+        const userData = JSON.parse(user);
 
-        // Try student table first
-        const { data: studentData } = await supabase
-          .from('student_profiles')
-          .select('*')
-          .eq('id', user.id)
-          .single();
-
-        if (studentData) {
-          profileData = studentData;
-          tableName = 'student_profiles';
-        } else {
-          // Try admin table
-          const { data: adminData } = await supabase
-            .from('admin_profiles')
-            .select('*')
-            .eq('id', user.id)
-            .single();
-
-          if (adminData) {
-            profileData = adminData;
-            tableName = 'admin_profiles';
-          }
-        }
-
-        if (profileData) {
-          document.getElementById('profile-section').style.display = 'block';
-          // Profile
-          document.getElementById('profile-photo').src = profileData.profile_photo || 'https://via.placeholder.com/150';
-          document.getElementById('profile-name').textContent = profileData.full_name || 'User Name';
-          document.getElementById('profile-email').textContent = profileData.email || 'user@example.com';
-          document.getElementById('profile-cgpa').textContent = 'CGPA: N/A'; // You can add CGPA field to tables if needed
-        }
+        document.getElementById('profile-section').style.display = 'block';
+        // Profile
+        document.getElementById('profile-photo').src = userData.profile_photo || 'https://via.placeholder.com/150';
+        document.getElementById('profile-name').textContent = userData.full_name || 'User Name';
+        document.getElementById('profile-email').textContent = userData.email || 'user@example.com';
+        document.getElementById('profile-cgpa').textContent = 'CGPA: N/A'; // You can add CGPA field to tables if needed
 
         // Streak logic: update streak count based on last login date
         const streakDaysElem = document.getElementById('streak-days');
@@ -995,9 +965,10 @@
 
     // Background slider
     const images = [
-      "https://vignaniit.edu.in/images/nirf.jpeg",
+      "https://www.vignaniit.edu.in/images/SEnergyConservationA.jpeg",
+      "https://tse2.mm.bing.net/th/id/OIP.AsOLetnTMjzqcSFiirWDeAHaDI?cb=12&rs=1&pid=ImgDetMain&o=7&rm=3",
       "https://vignaniit.edu.in/images/WEB_0.jpg",
-      "https://vignaniit.edu.in/images/SEnergyConservationA.jpeg"
+      "https://universityinnovation.org/images/3/31/VIIT.jpg"
     ];
     let currentImage = 0;
     const bgSlider = document.getElementById("bg-slider");
@@ -1101,45 +1072,23 @@
       return (names[0].charAt(0) + names[names.length - 1].charAt(0)).toUpperCase();
     }
 
-    async function checkLoginStatus() {
-      const { data: { user } } = await supabase.auth.getUser();
+    function checkLoginStatus() {
+      const user = localStorage.getItem('currentUser');
       if (user) {
-        // Get profile data to display initials
-        let profileData = null;
-
-        // Try student table first
-        const { data: studentData } = await supabase
-          .from('student_profiles')
-          .select('full_name')
-          .eq('id', user.id)
-          .single();
-
-        if (studentData) {
-          profileData = studentData;
-        } else {
-          // Try admin table
-          const { data: adminData } = await supabase
-            .from('admin_profiles')
-            .select('full_name')
-            .eq('id', user.id)
-            .single();
-
-          if (adminData) {
-            profileData = adminData;
-          }
-        }
-
-        if (profileData) {
-          document.getElementById('profile-container').style.display = 'inline-block';
-          document.getElementById('profile-pic').textContent = getInitials(profileData.full_name);
+        const userData = JSON.parse(user);
+        document.getElementById('profile-container').style.display = 'inline-block';
+        document.getElementById('profile-pic').textContent = getInitials(userData.full_name);
+        if (userData.role === 'admin') {
+          document.getElementById('smart-storage-link').style.display = 'inline-block';
         }
       } else {
         document.getElementById('profile-container').style.display = 'none';
+        document.getElementById('smart-storage-link').style.display = 'none';
       }
     }
 
-    document.addEventListener('DOMContentLoaded', async () => {
-      await checkLoginStatus();
+    document.addEventListener('DOMContentLoaded', () => {
+      checkLoginStatus();
 
       const profilePic = document.getElementById('profile-pic');
       const dropdownMenu = document.getElementById('dropdown-menu');
@@ -1159,13 +1108,9 @@
       }
 
       if (logoutLink) {
-        logoutLink.addEventListener('click', async (e) => {
+        logoutLink.addEventListener('click', (e) => {
           e.preventDefault();
-          const { error } = await supabase.auth.signOut();
-          if (error) {
-            console.error('Error logging out:', error);
-          }
-          localStorage.removeItem('loggedInUser');
+          localStorage.removeItem('currentUser');
           dropdownMenu.style.display = 'none';
           window.location.href = '/static-pages/login.html';
         });

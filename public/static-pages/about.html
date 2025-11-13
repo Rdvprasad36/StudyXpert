@@ -193,11 +193,6 @@
   </section>
 
   <script>
-    const { createClient } = window.supabase;
-    const supabaseUrl = 'https://jgqltmpfueoxjeoauxcs.supabase.co';
-    const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpncWx0bXBmdWVveGplb2F1eGNzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTE5ODI5NzIsImV4cCI6MjA2NzU1ODk3Mn0.Fu7C86_QuZbhyZ1b7tMXZ5MaVbIMmM4oHflFgpJuP90';
-    const supabase = createClient(supabaseUrl, supabaseKey);
-
     // Profile functionality
     function getInitials(name) {
       if (!name) return '';
@@ -206,47 +201,21 @@
       return (names[0].charAt(0) + names[names.length - 1].charAt(0)).toUpperCase();
     }
 
-    async function checkLoginStatus() {
-      const { data: { user } } = await supabase.auth.getUser();
+    function checkLoginStatus() {
+      const user = localStorage.getItem('currentUser');
       if (user) {
-        // Get profile data to display initials
-        let profileData = null;
-
-        // Try student table first
-        const { data: studentData } = await supabase
-          .from('student_profiles')
-          .select('full_name')
-          .eq('id', user.id)
-          .single();
-
-        if (studentData) {
-          profileData = studentData;
-        } else {
-          // Try admin table
-          const { data: adminData } = await supabase
-            .from('admin_profiles')
-            .select('full_name')
-            .eq('id', user.id)
-            .single();
-
-          if (adminData) {
-            profileData = adminData;
-          }
-        }
-
-        if (profileData) {
-          document.getElementById('login-btn').style.display = 'none';
-          document.getElementById('profile-container').style.display = 'inline-block';
-          document.getElementById('profile-pic').textContent = getInitials(profileData.full_name);
-        }
+        const userData = JSON.parse(user);
+        document.getElementById('login-btn').style.display = 'none';
+        document.getElementById('profile-container').style.display = 'inline-block';
+        document.getElementById('profile-pic').textContent = getInitials(userData.full_name);
       } else {
         document.getElementById('login-btn').style.display = 'inline-block';
         document.getElementById('profile-container').style.display = 'none';
       }
     }
 
-    document.addEventListener('DOMContentLoaded', async () => {
-      await checkLoginStatus();
+    document.addEventListener('DOMContentLoaded', () => {
+      checkLoginStatus();
 
       const profilePic = document.getElementById('profile-pic');
       const dropdownMenu = document.getElementById('dropdown-menu');
@@ -266,13 +235,9 @@
       }
 
       if (logoutLink) {
-        logoutLink.addEventListener('click', async (e) => {
+        logoutLink.addEventListener('click', (e) => {
           e.preventDefault();
-          const { error } = await supabase.auth.signOut();
-          if (error) {
-            console.error('Error logging out:', error);
-          }
-          localStorage.removeItem('loggedInUser');
+          localStorage.removeItem('currentUser');
           dropdownMenu.style.display = 'none';
           window.location.href = '/static-pages/login.html';
         });

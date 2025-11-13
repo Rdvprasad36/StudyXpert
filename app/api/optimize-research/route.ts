@@ -48,31 +48,6 @@ export async function POST(request: Request) {
       }
     }
 
-    // Check if selected platform is enabled
-    const platformConfig =
-      CONFIG.platforms[platform as keyof typeof CONFIG.platforms]
-    if (!platformConfig?.enabled) {
-      return NextResponse.json(
-        { error: `${platform} platform is not enabled` },
-        { status: 400 }
-      )
-    }
-
-    // Check if selected model exists and is enabled
-    const modelConfig = (platformConfig as any).models[model]
-    if (!modelConfig) {
-      return NextResponse.json(
-        { error: `${model} model does not exist` },
-        { status: 400 }
-      )
-    }
-    if (!modelConfig.enabled) {
-      return NextResponse.json(
-        { error: `${model} model is disabled` },
-        { status: 400 }
-      )
-    }
-
     const systemPrompt = `You are a research assistant tasked with optimizing a research topic into an effective search query.
 
 Given this research topic: "${prompt}"
@@ -102,15 +77,67 @@ Format your response as a JSON object with this structure:
 
 Make the query clear and focused, avoiding overly complex or lengthy constructions.`
 
+    // Check if selected platform is enabled
+    const platformConfig =
+      CONFIG.platforms[platform as keyof typeof CONFIG.platforms]
+    if (!platformConfig?.enabled) {
+      // If Google is disabled, fallback to OpenAI
+      if (platform === 'google') {
+        console.warn('Google platform disabled, falling back to OpenAI')
+        const fallbackResponse = await generateWithModel(systemPrompt, 'openai__gpt-4o-mini')
+        const parsedResponse = extractAndParseJSON(fallbackResponse)
+        return NextResponse.json({
+          ...parsedResponse,
+          modelUsed: 'openai__gpt-4o-mini'
+        })
+      }
+      return NextResponse.json(
+        { error: `${platform} platform is not enabled` },
+        { status: 400 }
+      )
+    }
+
+    // Check if selected model exists and is enabled
+    const modelConfig = (platformConfig as any).models[model]
+    if (!modelConfig) {
+      return NextResponse.json(
+        { error: `${model} model does not exist` },
+        { status: 400 }
+      )
+    }
+    if (!modelConfig.enabled) {
+      // If Google model is disabled, fallback to OpenAI
+      if (platform === 'google') {
+        console.warn('Google model disabled, falling back to OpenAI')
+        const fallbackResponse = await generateWithModel(systemPrompt, 'openai__gpt-4o-mini')
+        const parsedResponse = extractAndParseJSON(fallbackResponse)
+        return NextResponse.json({
+          ...parsedResponse,
+          modelUsed: 'openai__gpt-4o-mini'
+        })
+      }
+      return NextResponse.json(
+        { error: `${model} model is disabled` },
+        { status: 400 }
+      )
+    }
+
     try {
       const [platform, model] = platformModel.split('__')
-      
+
       let response: string
       let modelUsed: string
-      
+
       if (platform === 'google') {
-        response = await generateWithGeminiEnhanced(systemPrompt, model)
-        modelUsed = platformModel
+        try {
+          response = await generateWithGeminiEnhanced(systemPrompt, model)
+          modelUsed = platformModel
+        } catch (geminiError) {
+          console.warn('Gemini API failed, falling back to alternative model:', geminiError)
+          // Fallback to OpenAI or another model if Gemini fails
+          response = await generateWithModel(systemPrompt, 'openai__gpt-4o-mini')
+          modelUsed = 'openai__gpt-4o-mini'
+        }
       } else {
         response = await generateWithModel(systemPrompt, platformModel)
         modelUsed = platformModel

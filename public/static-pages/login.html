@@ -332,8 +332,11 @@
           <input type="text" id="regUsername" name="regUsername" placeholder="Choose a username" required />
           <label for="regEmail">Email</label>
           <input type="email" id="regEmail" name="regEmail" placeholder="Enter your email" required />
-          <label for="regIdNumber">ID Number</label>
-          <input type="text" id="regIdNumber" name="regIdNumber" placeholder="Enter your ID number" required />
+          <label for="regRole">Role</label>
+          <select id="regRole" name="regRole" required>
+            <option value="admin">Admin</option>
+            <option value="super_admin">Super Admin</option>
+          </select>
           <label for="regDob">Date of Birth</label>
           <input type="date" id="regDob" name="regDob" placeholder="Enter your date of birth" required />
           <label for="regPassword">Password</label>
@@ -476,12 +479,12 @@
       const name = document.getElementById('regName').value.trim();
       const username = document.getElementById('regUsername').value.trim();
       const email = document.getElementById('regEmail').value.trim();
-      const idNumber = document.getElementById('regIdNumber').value.trim();
+      const role = document.getElementById('regRole').value.trim();
       const dob = document.getElementById('regDob').value.trim();
       const password = document.getElementById('regPassword').value.trim();
       const confirmPassword = document.getElementById('regConfirmPassword').value.trim();
 
-      if (!name || !username || !email || !idNumber || !dob || !password || !confirmPassword) {
+      if (!name || !username || !email || !role || !dob || !password || !confirmPassword) {
         alert('Please fill in all fields.');
         return;
       }
@@ -502,7 +505,7 @@
         email: email,
         username: username,
         full_name: name,
-        student_id: idNumber,
+        student_id: generateId(), // Generate a unique ID for students
         department: 'General',
         year: 1,
         password: password,
@@ -513,7 +516,7 @@
         email: email,
         username: username,
         full_name: name,
-        role: 'admin',
+        role: role,
         department: 'General',
         password: password,
         created_at: new Date().toISOString(),

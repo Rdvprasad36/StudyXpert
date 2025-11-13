@@ -1,36 +1,54 @@
--- Disable existing policies on profiles table
-ALTER TABLE public.profiles DISABLE ROW LEVEL SECURITY;
+-- Create admin_materials table
+CREATE TABLE admin_materials (
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    admin_id UUID NOT NULL REFERENCES admin_profiles(id) ON DELETE CASCADE,
+    subject TEXT NOT NULL,
+    chapter TEXT NOT NULL,
+    type TEXT NOT NULL CHECK (type IN ('question bank', 'material', 'ppt')),
+    file_url TEXT NOT NULL,
+    show BOOLEAN DEFAULT FALSE,
+    uploaded_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
 
--- Enable RLS again
-ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+-- Create user_materials table
+CREATE TABLE user_materials (
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    user_id UUID NOT NULL REFERENCES student_profiles(id) ON DELETE CASCADE,
+    material_id UUID NOT NULL REFERENCES admin_materials(id) ON DELETE CASCADE,
+    saved_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    UNIQUE(user_id, material_id)
+);
 
--- Drop existing policies if any
-DROP POLICY IF EXISTS "Users can insert own profile" ON public.profiles;
-DROP POLICY IF EXISTS "Users can update own profile" ON public.profiles;
-DROP POLICY IF EXISTS "Users can view own profile" ON public.profiles;
-DROP POLICY IF EXISTS "Admins can view all profiles" ON public.profiles;
+-- Enable RLS
+ALTER TABLE admin_materials ENABLE ROW LEVEL SECURITY;
+ALTER TABLE user_materials ENABLE ROW LEVEL SECURITY;
 
--- Create policy to allow authenticated users to insert their own profile
-CREATE POLICY "Users can insert own profile" ON public.profiles
-  FOR INSERT
-  WITH CHECK (auth.uid() = id);
+-- Policies for admin_materials
+-- Admins can insert their own materials
+CREATE POLICY "Admins can insert their own materials" ON admin_materials
+    FOR INSERT WITH CHECK (auth.uid() = admin_id);
 
--- Create policy to allow authenticated users to update their own profile
-CREATE POLICY "Users can update own profile" ON public.profiles
-  FOR UPDATE
-  USING (auth.uid() = id);
+-- Admins can update their own materials
+CREATE POLICY "Admins can update their own materials" ON admin_materials
+    FOR UPDATE USING (auth.uid() = admin_id);
 
--- Create policy to allow authenticated users to select their own profile
-CREATE POLICY "Users can view own profile" ON public.profiles
-  FOR SELECT
-  USING (auth.uid() = id);
+-- Admins can view their own materials
+CREATE POLICY "Admins can view their own materials" ON admin_materials
+    FOR SELECT USING (auth.uid() = admin_id);
 
--- Create policy to allow admins to select all profiles
-CREATE POLICY "Admins can view all profiles" ON public.profiles
-  FOR SELECT
-  USING (
-    EXISTS (
-      SELECT 1 FROM public.profiles
-      WHERE id = auth.uid() AND role IN ('admin', 'super_admin')
-    )
-  );
+-- Students can view materials where show = true
+CREATE POLICY "Students can view shown materials" ON admin_materials
+    FOR SELECT USING (show = true);
+
+-- Policies for user_materials
+-- Students can insert their own saved materials
+CREATE POLICY "Students can insert their own saved materials" ON user_materials
+    FOR INSERT WITH CHECK (auth.uid() = user_id);
+
+-- Students can view their own saved materials
+CREATE POLICY "Students can view their own saved materials" ON user_materials
+    FOR SELECT USING (auth.uid() = user_id);
+
+-- Students can delete their own saved materials
+CREATE POLICY "Students can delete their own saved materials" ON user_materials
+    FOR DELETE USING (auth.uid() = user_id);

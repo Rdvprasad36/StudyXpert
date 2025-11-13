@@ -3,51 +3,369 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Storage - StudyXpert</title>
-    <link rel="stylesheet" href="styles/styles.css">
+    <title>Student Storage - StudyXpert</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        .profile-container {
-            position: relative;
-            display: inline-block;
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --success: #4cc9f0;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --danger: #e63946;
+            --warning: #fca311;
         }
 
-        .profile-pic {
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fb;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header Styles */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .logo i {
+            font-size: 1.8rem;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 20px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 5px 10px;
+            border-radius: 4px;
+            transition: background 0.3s;
+        }
+
+        nav a:hover, nav a.active {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
             width: 40px;
             height: 40px;
             border-radius: 50%;
-            background-color: #7c3aed;
-            color: white;
+            background-color: white;
+            color: var(--primary);
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: bold;
-            font-size: 18px;
-            cursor: pointer;
-            border: 2px solid #fff;
         }
 
-        .dropdown-menu {
-            position: absolute;
-            top: 50px;
-            right: 0;
+        /* Main Content */
+        main {
+            padding: 2rem 0;
+        }
+
+        .page-title {
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-title h1 {
+            font-size: 2rem;
+            color: var(--dark);
+        }
+
+        /* Card Styles */
+        .card {
             background: white;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-            z-index: 1000;
-            min-width: 120px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
         }
 
-        .dropdown-menu a {
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eaeaea;
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
             display: block;
-            padding: 10px 15px;
-            text-decoration: none;
-            color: #333;
-            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--dark);
         }
 
-        .dropdown-menu a:hover {
-            background: #f0f0f0;
+        input, select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--secondary);
+        }
+
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        /* Table Styles */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #eaeaea;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .file-icon {
+            font-size: 1.5rem;
+            margin-right: 10px;
+            color: var(--primary);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            color: var(--gray);
+            transition: color 0.3s;
+        }
+
+        .action-btn:hover {
+            color: var(--primary);
+        }
+
+        .delete-btn:hover {
+            color: var(--danger);
+        }
+
+        /* Search Bar */
+        .search-container {
+            display: flex;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 5px 0 0 5px;
+            font-size: 1rem;
+        }
+
+        .search-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0 1.5rem;
+            border-radius: 0 5px 5px 0;
+            cursor: pointer;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 1.5rem;
+        }
+
+        .tab {
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            border-bottom: 3px solid var(--primary);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--gray);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #ddd;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--dark);
+            color: white;
+            padding: 2rem 0;
+            margin-top: 3rem;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .footer-links a {
+            color: white;
+            text-decoration: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            table {
+                display: block;
+                overflow-x: auto;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
         }
     </style>
 </head>
@@ -108,43 +426,101 @@
         </div>
     </nav>
 
-  <main class="max-w-6xl mx-auto px-4 py-8">
-    <h1 class="text-4xl font-bold text-center mb-8">User Storage</h1>
-    
-    <section class="bg-white rounded-lg shadow-lg p-8 mb-6">
-      <h2 class="text-2xl font-semibold mb-4">Your Files</h2>
-      <p class="text-gray-700 mb-6">Store and organize your study materials.</p>
-      
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <div class="border rounded-lg p-4 hover:shadow-lg transition">
-          <h3 class="font-semibold text-lg mb-2">Profile Photo</h3>
-          <p class="text-gray-600 mb-2">Uploaded: Now</p>
-          <img id="stored-profile-photo" src="" alt="Profile Photo" style="width:100px; height:100px; border-radius:50%; object-fit:cover; margin-bottom:10px;">
-          <span class="bg-red-100 text-red-800 px-2 py-1 rounded text-sm">Image</span>
+    <main class="container">
+            </div>
+        <div class="page-title">
+            <h1>Student Resource Access</h1>
+            <div class="search-container">
+                <input type="text" class="search-input" placeholder="Search available resources..." id="student-search">
+                <button class="search-btn"><i class="fas fa-search"></i></button>
+            </div>
         </div>
 
-        <div class="border rounded-lg p-4 hover:shadow-lg transition">
-          <h3 class="font-semibold text-lg mb-2">Notes.pdf</h3>
-          <p class="text-gray-600 mb-2">Uploaded: Dec 1, 2023</p>
-          <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-sm">PDF</span>
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('available')">Available Resources</div>
+            <div class="tab" onclick="switchTab('saved')">My Saved Resources</div>
         </div>
 
-        <div class="border rounded-lg p-4 hover:shadow-lg transition">
-          <h3 class="font-semibold text-lg mb-2">Presentation.pptx</h3>
-          <p class="text-gray-600 mb-2">Uploaded: Nov 28, 2023</p>
-          <span class="bg-green-100 text-green-800 px-2 py-1 rounded text-sm">PPTX</span>
+        <div id="available-tab" class="tab-content active">
+            <div class="card">
+                <div class="card-header">
+        </div>
+    </header>
+                    <h2 class="card-title">Resources from Admin</h2>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Resource</th>
+                            <th>Subject</th>
+                            <th>Topic</th>
+                            <th>Type</th>
+                            <th>Uploaded By</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="available-resources-list">
+                        <!-- Available resources will be populated by JavaScript -->
+                    </tbody>
+                </table>
+                <div id="available-empty-state" class="empty-state">
+                    <i class="fas fa-folder-open"></i>
+                    <h3>No Resources Available</h3>
+                    <p>Check back later for resources from your instructors.</p>
+                </div>
+            </div>
         </div>
 
-        <div class="border rounded-lg p-4 hover:shadow-lg transition">
-          <h3 class="font-semibold text-lg mb-2">Code.zip</h3>
-          <p class="text-gray-600 mb-2">Uploaded: Nov 25, 2023</p>
-          <span class="bg-purple-100 text-purple-800 px-2 py-1 rounded text-sm">ZIP</span>
+        <div id="saved-tab" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">My Saved Resources</h2>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Resource</th>
+                            <th>Subject</th>
+                            <th>Topic</th>
+                            <th>Type</th>
+                            <th>Date Saved</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="saved-resources-list">
+                        <!-- Saved resources will be populated by JavaScript -->
+                    </tbody>
+                </table>
+                <div id="saved-empty-state" class="empty-state">
+                    <i class="fas fa-bookmark"></i>
+                    <h3>No Saved Resources</h3>
+                    <p>Save resources from the available section to access them here.</p>
+                </div>
+            </div>
         </div>
-      </div>
-    </section>
-  </main>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="copyright">
+                    &copy; 2023 SmartStorage. All rights reserved.
+                </div>
+                <div class="footer-links">
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Terms of Service</a>
+                    <a href="#">Contact Us</a>
+                </div>
+            </div>
+        </div>
+    </footer>
 
   <script>
+    const { createClient } = window.supabase;
+    const supabaseUrl = 'https://jgqltmpfueoxjeoauxcs.supabase.co';
+    const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpncWx0bXBmdWVveGplb2F1eGNzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTE5ODI5NzIsImV4cCI6MjA2NzU1ODk3Mn0.Fu7C86_QuZbhyZ1b7tMXZ5MaVbIMmM4oHflFgpJuP90';
+    const supabase = createClient(supabaseUrl, supabaseKey);
+
     // Profile functionality
     function getInitials(name) {
       if (!name) return '';
@@ -154,39 +530,196 @@
     }
 
     function checkLoginStatus() {
-      const user = localStorage.getItem('loggedInUser');
+      const user = localStorage.getItem('currentUser');
       if (user) {
         const userData = JSON.parse(user);
         document.getElementById('login-btn').style.display = 'none';
         document.getElementById('profile-container').style.display = 'inline-block';
-        document.getElementById('profile-pic').textContent = getInitials(userData.name);
+        document.getElementById('profile-pic').textContent = getInitials(userData.full_name);
+
+        // Show sections based on user type (assuming student if has student_id)
+        if (userData.student_id) {
+          document.getElementById('admin-materials-section').style.display = 'block';
+          document.getElementById('saved-materials-section').style.display = 'block';
+          loadAdminMaterials();
+          loadSavedMaterials();
+        }
       } else {
         document.getElementById('login-btn').style.display = 'inline-block';
         document.getElementById('profile-container').style.display = 'none';
       }
     }
 
-    document.getElementById('profile-pic').addEventListener('click', () => {
-      const dropdown = document.getElementById('dropdown-menu');
-      dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+    document.addEventListener('DOMContentLoaded', async () => {
+      await checkLoginStatus();
+
+      const profilePic = document.getElementById('profile-pic');
+      const dropdownMenu = document.getElementById('dropdown-menu');
+      const profileLink = document.getElementById('profile-link');
+      const logoutLink = document.getElementById('logout-link');
+
+      if (profilePic) {
+        profilePic.addEventListener('click', () => {
+          dropdownMenu.style.display = dropdownMenu.style.display === 'block' ? 'none' : 'block';
+        });
+      }
+
+      if (profileLink) {
+        profileLink.addEventListener('click', () => {
+          dropdownMenu.style.display = 'none';
+        });
+      }
+
+      if (logoutLink) {
+        logoutLink.addEventListener('click', (e) => {
+          e.preventDefault();
+          localStorage.removeItem('currentUser');
+          dropdownMenu.style.display = 'none';
+          window.location.href = '/static-pages/login.html';
+        });
+      }
+
+      // Close dropdown when clicking outside
+      document.addEventListener('click', (e) => {
+        if (!profilePic.contains(e.target) && !dropdownMenu.contains(e.target)) {
+          dropdownMenu.style.display = 'none';
+        }
+      });
     });
 
-    document.getElementById('profile-link').addEventListener('click', () => {
-      document.getElementById('dropdown-menu').style.display = 'none';
-    });
+    async function loadAdminMaterials() {
+      const { data, error } = await supabase
+        .from('admin_materials')
+        .select('*')
+        .eq('show', true)
+        .order('uploaded_at', { ascending: false });
 
-    document.getElementById('logout-link').addEventListener('click', (e) => {
-      e.preventDefault();
-      localStorage.removeItem('loggedInUser');
-      document.getElementById('dropdown-menu').style.display = 'none';
-      window.location.href = '/static-pages/login.html';
-    });
+      if (error) {
+        console.error('Error loading admin materials:', error);
+        return;
+      }
 
-    // Call checkLoginStatus on page load
-    checkLoginStatus();
+      const materialsList = document.getElementById('admin-materials-list');
+      materialsList.innerHTML = '';
 
-    // Load profile photo
-    const user = JSON.parse(localStorage.getItem('loggedInUser'));
+      if (data.length === 0) {
+        materialsList.innerHTML = '<p class="text-gray-500 col-span-full">No materials available yet.</p>';
+        return;
+      }
+
+      data.forEach(material => {
+        const materialDiv = document.createElement('div');
+        materialDiv.className = 'border rounded-lg p-4 hover:shadow-lg transition';
+        materialDiv.innerHTML = `
+          <h3 class="font-semibold text-lg mb-2">${material.subject} - ${material.chapter}</h3>
+          <p class="text-gray-600 mb-2">Type: ${material.type}</p>
+          <p class="text-gray-600 mb-4">Uploaded: ${new Date(material.uploaded_at).toLocaleDateString()}</p>
+          <div class="flex gap-2">
+            <button onclick="saveMaterial('${material.id}')" class="px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600">Save</button>
+            <a href="${material.file_url}" target="_blank" class="px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600">View</a>
+          </div>
+        `;
+        materialsList.appendChild(materialDiv);
+      });
+    }
+
+    async function saveMaterial(materialId) {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        alert('Please log in to save materials');
+        return;
+      }
+
+      const { error } = await supabase
+        .from('user_materials')
+        .insert({
+          user_id: user.id,
+          material_id: materialId
+        });
+
+      if (error) {
+        if (error.code === '23505') { // Unique constraint violation
+          alert('Material already saved');
+        } else {
+          console.error('Error saving material:', error);
+          alert('Error saving material');
+        }
+        return;
+      }
+
+      alert('Material saved successfully!');
+      loadSavedMaterials();
+    }
+
+    async function loadSavedMaterials() {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      const { data, error } = await supabase
+        .from('user_materials')
+        .select(`
+          id,
+          saved_at,
+          admin_materials (
+            subject,
+            chapter,
+            type,
+            file_url,
+            uploaded_at
+          )
+        `)
+        .eq('user_id', user.id)
+        .order('saved_at', { ascending: false });
+
+      if (error) {
+        console.error('Error loading saved materials:', error);
+        return;
+      }
+        // Download resource (simulated)
+
+      const materialsList = document.getElementById('saved-materials-list');
+      materialsList.innerHTML = '';
+
+      if (data.length === 0) {
+        materialsList.innerHTML = '<p class="text-gray-500 col-span-full">No saved materials yet.</p>';
+        return;
+      }
+
+      data.forEach(item => {
+        const material = item.admin_materials;
+        const materialDiv = document.createElement('div');
+        materialDiv.className = 'border rounded-lg p-4 hover:shadow-lg transition';
+        materialDiv.innerHTML = `
+          <h3 class="font-semibold text-lg mb-2">${material.subject} - ${material.chapter}</h3>
+          <p class="text-gray-600 mb-2">Type: ${material.type}</p>
+          <p class="text-gray-600 mb-4">Saved: ${new Date(item.saved_at).toLocaleDateString()}</p>
+          <div class="flex gap-2">
+            <button onclick="unsaveMaterial('${item.id}')" class="px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600">Unsave</button>
+            <a href="${material.file_url}" target="_blank" class="px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600">View</a>
+          </div>
+        `;
+        materialsList.appendChild(materialDiv);
+      });
+    }
+
+    async function unsaveMaterial(savedId) {
+      const { error } = await supabase
+        .from('user_materials')
+        .delete()
+        .eq('id', savedId);
+
+      if (error) {
+        console.error('Error unsaving material:', error);
+        alert('Error removing material');
+        return;
+      }
+
+      alert('Material removed from saved list');
+      loadSavedMaterials();
+    }
+
+    // Load profile photo (keeping old logic for now)
+    const user = JSON.parse(localStorage.getItem('loggedInUser') || 'null');
     if (user && user.photo) {
       document.getElementById('stored-profile-photo').src = user.photo;
     } else {
@@ -194,4 +727,5 @@
     }
   </script>
 </body>
+</html>
 </html>

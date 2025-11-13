@@ -1,12 +1,8 @@
 'use client'
 
 import Image from 'next/image'
-import { useState, useEffect } from 'react'
-
-interface User {
-  name: string
-  email?: string
-}
+import { useState } from 'react'
+import { useAuth } from '@/lib/auth-context'
 
 function getInitials(name: string): string {
   if (!name) return ''
@@ -16,24 +12,11 @@ function getInitials(name: string): string {
 }
 
 export default function Navbar() {
-  const [user, setUser] = useState<User | null>(null);
+  const { user, logout } = useAuth()
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
 
-  useEffect(() => {
-    const loggedInUser = localStorage.getItem('loggedInUser');
-    if (loggedInUser) {
-      try {
-        const userData = JSON.parse(loggedInUser);
-        setUser(userData);
-      } catch (error) {
-        console.error('Error parsing user data:', error);
-      }
-    }
-  }, []);
-
-  const handleLogout = () => {
-    localStorage.removeItem('loggedInUser');
-    setUser(null);
+  const handleLogout = async () => {
+    await logout()
     setShowProfileDropdown(false);
   }
 
@@ -61,7 +44,7 @@ export default function Navbar() {
                   alt='StudyXpert Logo'
                   width={45}
                   height={45}
-                  className='rounded-full object-cover shadow-sm'
+                  className='rounded-full object-cover shadow-sm mr-2'
                 />
                 <span className='text-xl font-bold text-foreground'>
                   Study<span className='text-muted-foreground'>X</span>pert
@@ -92,7 +75,7 @@ export default function Navbar() {
                   onClick={() => setShowProfileDropdown(!showProfileDropdown)}
                   className='w-9 h-9 rounded-full bg-purple-600 text-white flex items-center justify-center font-bold text-sm hover:bg-purple-700 transition-colors'
                 >
-                  {getInitials(user.name)}
+                  {getInitials(user.full_name)}
                 </button>
                 
                 {showProfileDropdown && (

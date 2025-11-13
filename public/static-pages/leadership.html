@@ -147,12 +147,12 @@
     }
 
     function checkLoginStatus() {
-      const user = localStorage.getItem('loggedInUser');
+      const user = localStorage.getItem('currentUser');
       if (user) {
         const userData = JSON.parse(user);
         document.getElementById('login-btn').style.display = 'none';
         document.getElementById('profile-container').style.display = 'inline-block';
-        document.getElementById('profile-pic').textContent = getInitials(userData.name);
+        document.getElementById('profile-pic').textContent = getInitials(userData.full_name);
       } else {
         document.getElementById('login-btn').style.display = 'inline-block';
         document.getElementById('profile-container').style.display = 'none';
@@ -170,7 +170,7 @@
 
     document.getElementById('logout-link').addEventListener('click', (e) => {
       e.preventDefault();
-      localStorage.removeItem('loggedInUser');
+      localStorage.removeItem('currentUser');
       document.getElementById('dropdown-menu').style.display = 'none';
       window.location.href = '/static-pages/login.html';
     });

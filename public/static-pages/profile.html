@@ -293,27 +293,15 @@
                 return (names[0].charAt(0) + names[names.length - 1].charAt(0)).toUpperCase();
             }
 
-            async function checkLoginStatus() {
-                const { data: { session } } = await supabase.auth.getSession();
-                if (session) {
-                    const user = session.user;
+            function checkLoginStatus() {
+                const user = localStorage.getItem('currentUser');
+                if (user) {
+                    const userData = JSON.parse(user);
                     document.getElementById('login-btn').style.display = 'none';
                     document.getElementById('profile-container').style.display = 'inline-block';
-                    document.getElementById('profile-pic').textContent = getInitials(user.user_metadata?.full_name || user.email);
+                    document.getElementById('profile-pic').textContent = getInitials(userData.full_name);
 
-                    // Fetch profile data
-                    const { data: profileData, error } = await supabase
-                        .from('profiles')
-                        .select('*')
-                        .eq('id', user.id)
-                        .single();
-
-                    if (error) {
-                        alert('Error fetching profile: ' + error.message);
-                        return;
-                    }
-
-                    // Display profile info
+                    // Display profile info from localStorage
                     const profileContent = document.getElementById('profile-content');
                     profileContent.innerHTML = `
                         <div class="relative">
@@ -326,37 +314,37 @@
                         <div class="profile-info">
                             <div class="info-item">
                                 <div class="info-label">Full Name:</div>
-                                <div class="info-value">${profileData.full_name}</div>
+                                <div class="info-value">${userData.full_name}</div>
                             </div>
                             <div class="info-item">
                                 <div class="info-label">Username:</div>
-                                <div class="info-value">${profileData.username}</div>
+                                <div class="info-value">${userData.username}</div>
                             </div>
                             <div class="info-item">
                                 <div class="info-label">Email:</div>
-                                <div class="info-value">${profileData.email}</div>
+                                <div class="info-value">${userData.email}</div>
                             </div>
                             <div class="info-item">
                                 <div class="info-label">Student ID:</div>
-                                <div class="info-value">${profileData.student_id || 'N/A'}</div>
+                                <div class="info-value">${userData.student_id || 'N/A'}</div>
                             </div>
                             <div class="info-item">
                                 <div class="info-label">Department:</div>
-                                <div class="info-value">${profileData.department || 'N/A'}</div>
+                                <div class="info-value">${userData.department || 'N/A'}</div>
                             </div>
                             <div class="info-item">
                                 <div class="info-label">Year:</div>
-                                <div class="info-value">${profileData.year || 'N/A'}</div>
+                                <div class="info-value">${userData.year || 'N/A'}</div>
                             </div>
                         </div>
                     `;
 
                     // Populate form
-                    document.getElementById("email-input").value = profileData.email;
-                    document.getElementById("linkedin-input").value = profileData.linkedin || '';
-                    document.getElementById("github-input").value = profileData.github || '';
-                    document.getElementById("certs-input").value = profileData.certifications || '';
-                    document.getElementById("courses-input").value = profileData.courses || '';
+                    document.getElementById("email-input").value = userData.email;
+                    document.getElementById("linkedin-input").value = userData.linkedin || '';
+                    document.getElementById("github-input").value = userData.github || '';
+                    document.getElementById("certs-input").value = userData.certifications || '';
+                    document.getElementById("courses-input").value = userData.courses || '';
                 } else {
                     document.getElementById('login-btn').style.display = 'inline-block';
                     document.getElementById('profile-container').style.display = 'none';
@@ -370,9 +358,9 @@
                 dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
             });
 
-            document.getElementById('logout-link').addEventListener('click', async (e) => {
+            document.getElementById('logout-link').addEventListener('click', (e) => {
                 e.preventDefault();
-                await supabase.auth.signOut();
+                localStorage.removeItem('currentUser');
                 document.getElementById('dropdown-menu').style.display = 'none';
                 window.location.href = '/static-pages/login.html';
             });

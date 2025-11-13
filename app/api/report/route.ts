@@ -138,7 +138,18 @@ CITATION GUIDELINES:
     console.log('Model:', model)
 
     try {
-      const response = await generateWithModel(systemPrompt, platformModel)
+      let response: string
+      let modelUsed: string
+
+      try {
+        response = await generateWithModel(systemPrompt, platformModel)
+        modelUsed = platformModel
+      } catch (modelError) {
+        console.warn('Primary model failed, falling back to OpenAI:', modelError)
+        // Fallback to OpenAI if the primary model fails
+        response = await generateWithModel(systemPrompt, 'openai__gpt-4o-mini')
+        modelUsed = 'openai__gpt-4o-mini'
+      }
 
       if (!response) {
         throw new Error('No response from model')
@@ -148,6 +159,7 @@ CITATION GUIDELINES:
         const reportData = extractAndParseJSON(response)
         // Add sources to the report data
         reportData.sources = sources
+        reportData.modelUsed = modelUsed
         console.log('Parsed report data:', reportData)
         return NextResponse.json(reportData)
       } catch (parseError) {

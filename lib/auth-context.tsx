@@ -20,19 +20,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    checkUser()
+    // Check for user in localStorage on mount
+    const storedUser = localStorage.getItem('currentUser')
+    if (storedUser) {
+      try {
+        const userData = JSON.parse(storedUser)
+        setUser(userData)
+      } catch (error) {
+        console.error('Error parsing stored user:', error)
+        localStorage.removeItem('currentUser')
+      }
+    }
+    setLoading(false)
   }, [])
 
-  const checkUser = async () => {
-    try {
-      const currentUser = await AuthService.getCurrentUser()
-      setUser(currentUser)
-    } catch (error) {
-      console.error('Error checking user:', error)
-    } finally {
-      setLoading(false)
-    }
-  }
+
 
   const login = async (email: string, password: string, userType: 'student' | 'admin') => {
     console.log('AuthContext: login attempt', { email, userType })

@@ -19,6 +19,7 @@ export class AuthService {
         student_id: data.student_id,
         department: data.department,
         year: data.year,
+        password: data.password,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString()
       }
@@ -64,6 +65,7 @@ export class AuthService {
         full_name: data.full_name,
         role: data.role,
         department: data.department,
+        password: data.password,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString()
       }
